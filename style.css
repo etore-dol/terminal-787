@@ -93,3 +93,7 @@ h3{font-size:18px;font-weight:650;letter-spacing:-.02em;line-height:1.3}.sub{mar
 .calc input,.rg{height:40px}.calc .in{gap:8px}.chk label{padding:15px 0}.chk input{width:26px;height:26px}.fig figcaption{padding:11px 16px}.conn{grid-template-columns:1fr}.conn aside{border-right:0;border-bottom:1px solid var(--line);padding:10px 0 12px}.conn aside>span:not(.hit){display:none}.conn aside>.hit{margin:8px 18px;padding:11px}.gl>div{padding:14px}.steps li{padding:16px 14px;gap:12px}}
 @media(max-width:350px){.kb button,.kb i{font-size:11px}}
 @media(min-width:1200px){.rows>div:last-child:nth-child(odd){grid-column:1/-1}}@media(min-width:1500px){.steps li:last-child:nth-child(odd){grid-column:1/-1}}@media(max-width:600px){.rows.sm>div{grid-template-columns:1fr auto;gap:12px;padding:11px 16px}}.bk .now .q s{color:#000}
+/* v4: суцільна шапка на всю ширину, контент ховається під нею */
+.nav{background:#050506;border-bottom:1px solid var(--line);padding-top:env(safe-area-inset-top,0px)}.nav::after{content:"";position:absolute;left:0;right:0;top:calc(100% + 1px);height:28px;background:linear-gradient(#050506,transparent);pointer-events:none}
+.bar{height:66px;margin:0;padding:0;border:0;border-radius:0;background:none;backdrop-filter:none;-webkit-backdrop-filter:none}.prog{z-index:62;top:calc(66px + env(safe-area-inset-top,0px))}.menu{top:78px}html{scroll-padding-top:0}
+@media(max-width:999px){.bar{height:54px}.prog{top:calc(54px + env(safe-area-inset-top,0px))}.menu{top:auto}}
