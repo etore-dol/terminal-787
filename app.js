@@ -6,9 +6,10 @@ const dm=$('#dm');mb.onclick=dm.onclick=()=>tm(menu.hidden);links.forEach(a=>a.a
 document.addEventListener('click',e=>{if(!menu.hidden&&!e.target.closest('.nav,.dock,.menu'))tm(false)});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')tm(false)});
 const bb=$('#bb'),tb=$('#tb');bb.hidden=innerWidth<1000;tb.onclick=()=>{bb.hidden=!bb.hidden;tb.setAttribute('aria-expanded',!bb.hidden)};tb.setAttribute('aria-expanded',!bb.hidden);
+const shs=$$('.sh'),hit=()=>{const t=$('.tip').getBoundingClientRect();return shs.some(x=>{const r=x.getBoundingClientRect();return r.bottom+16>t.top&&r.top-16<t.bottom})};
 let cur;const sc=()=>{const h=document.documentElement;bar.style.transform=`scaleX(${scrollY/Math.max(1,h.scrollHeight-innerHeight)})`;
  let s=secs[0];for(const x of secs)if(x.getBoundingClientRect().top<innerHeight*.45)s=x;
- $('.tip').classList.toggle('off',innerWidth>=1000&&(s===secs[0]||$('.foot').getBoundingClientRect().top<innerHeight));
+ $('.tip').classList.toggle('off',innerWidth>=1000&&(s===secs[0]||$('.foot').getBoundingClientRect().top<innerHeight||hit()));
  if(s!==cur){cur=s;bb.textContent=s.dataset.tip;$('#mn').textContent=s.dataset.n;const ix=secs.indexOf(s);$('#dn').textContent=ix?s.dataset.n+'/12':'';$('#dt').textContent=ix?links[ix-1].lastChild.textContent:'Розділи';$('#dp0').disabled=!ix;$('#dn1').disabled=ix===secs.length-1;links.forEach(a=>a.classList.toggle('on',a.hash==='#'+s.id))}};
 addEventListener('scroll',sc,{passive:true});addEventListener('resize',sc);sc();
 const jump=d=>{tm(false);const t=secs[secs.indexOf(cur)+d];if(t)t.scrollIntoView()};$('#dp0').onclick=()=>jump(-1);$('#dn1').onclick=()=>jump(1);
