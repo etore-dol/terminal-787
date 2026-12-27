@@ -1,0 +1,52 @@
+(()=>{const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+/* меню, прогрес, підказки капсули */
+const mb=$('#mb'),menu=$('#menu'),bar=$('.prog i'),links=$$('#menu a'),secs=$$('[data-tip]');
+const tm=o=>{menu.hidden=!o;mb.setAttribute('aria-expanded',o)};
+mb.onclick=()=>tm(menu.hidden);links.forEach(a=>a.addEventListener('click',()=>tm(false)));
+document.addEventListener('click',e=>{if(!menu.hidden&&!e.target.closest('.nav'))tm(false)});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')tm(false)});
+const bb=$('#bb'),tb=$('#tb');bb.hidden=innerWidth<1000;tb.onclick=()=>{bb.hidden=!bb.hidden;tb.setAttribute('aria-expanded',!bb.hidden)};tb.setAttribute('aria-expanded',!bb.hidden);
+let cur;const sc=()=>{const h=document.documentElement;bar.style.transform=`scaleX(${scrollY/Math.max(1,h.scrollHeight-innerHeight)})`;
+ let s=secs[0];for(const x of secs)if(x.getBoundingClientRect().top<innerHeight*.45)s=x;
+ $('.tip').classList.toggle('off',innerWidth>=1000&&(s===secs[0]||$('.foot').getBoundingClientRect().top<innerHeight));
+ if(s!==cur){cur=s;bb.textContent=s.dataset.tip;$('#mn').textContent=s.dataset.n||'00';links.forEach(a=>a.classList.toggle('on',a.hash==='#'+s.id))}};
+addEventListener('scroll',sc,{passive:true});addEventListener('resize',sc);sc();
+/* відео: плеєр вантажиться лише після натискання */
+$$('.fr[data-v]').forEach(b=>b.onclick=e=>{e.preventDefault();const d=document.createElement('div');d.className='fr';const f=document.createElement('iframe');f.src='https://www.youtube-nocookie.com/embed/'+b.dataset.v+'?autoplay=1&rel=0';f.allow='autoplay; encrypted-media; picture-in-picture; fullscreen';f.allowFullscreen=true;f.referrerPolicy='strict-origin-when-cross-origin';f.title=b.getAttribute('aria-label');d.append(f);b.replaceWith(d)});
+/* точки на схемах */
+$$('.hsf').forEach(f=>{const o=$('.ex-t',f),bs=$$('.hs button',f);const go=b=>{bs.forEach(x=>x.setAttribute('aria-pressed',x===b));o.innerHTML='';const h=document.createElement('h3'),p=document.createElement('p');h.textContent=b.textContent+'. '+b.dataset.h;p.textContent=b.dataset.p;o.append(h,p)};bs.forEach(b=>b.onclick=()=>go(b));go(bs[0])});
+/* клавіатура */
+const ks=$$('.kb button'),ko=$('#ko');const kg=b=>{ks.forEach(x=>x.setAttribute('aria-pressed',x===b));ko.innerHTML='';const h=document.createElement('h3'),p=document.createElement('p');h.textContent=b.dataset.k+' · '+b.dataset.h;p.textContent=b.dataset.p;ko.append(h,p)};ks.forEach(b=>b.onclick=()=>kg(b));kg(ks.find(b=>b.dataset.k==='C'));
+/* тренажер */
+const sim=$('#sim'),bk=$('#bk'),N=8,T=.05;let P=100,mid=100,vol=0,pos=null,ord=null,z=false,V=[10,25,50,100,250],qv={},done=new Set;
+const f2=x=>x.toFixed(2),r=x=>Math.round(x/T)*T,say=t=>$('#lg').textContent=t;
+const q=k=>{const s=f2(k);if(!qv[s])qv[s]=Math.random()<.1?90+Math.random()*60|0:4+Math.random()*32|0;return qv[s]};
+const ok=n=>{done.add(n);$('#q'+n).classList.add('ok1');if(done.size===5&&!done.has('w')){done.add('w');say('Усі п’ять кроків пройдено. Тепер те саме в терміналі, з мінімальним обсягом.')}};
+const rows=[];for(let i=0;i<2*N+1;i++){const b=document.createElement('button');b.type='button';b.innerHTML='<span class="q"><u></u><s></s><span></span></span><span class="p"></span>';b.onclick=()=>tap(+b.dataset.p);bk.append(b);rows.push(b)}
+function pnl(){return pos?pos.v*(P-pos.e)/pos.e*pos.d-pos.v*.001:0}
+function draw(){if(Math.abs(P-mid)>T*(N-2))mid=P;rows.forEach((b,i)=>{const p=r(mid+(N-i)*T),n=Math.abs(p-P)<T/2,up=p>P;b.dataset.p=p;b.className=n?'now':up?'a':'b';const [u,s,t]=b.firstChild.children,x=q(p);u.style.width=n?0:Math.min(100,x)+'%';t.textContent=n?'':x+'K';let m='';const e=(a)=>a!=null&&Math.abs(a-p)<T/2;if(pos){if(e(pos.e))m='ВХІД';if(e(pos.sl))m='SL';if(e(pos.tp))m='TP'}if(ord&&e(ord.p))m='ЛІМІТКА';s.textContent=m;b.lastChild.textContent=f2(p);b.setAttribute('aria-label','Ціна '+f2(p)+(m?', '+m:''))});
+ const g=pnl(),el=$('#pl');el.textContent=(g>=0?'+':'−')+Math.abs(g).toFixed(2)+' $';el.style.color=pos?(g>=0?'var(--green)':'var(--red)'):'';
+ $('#ps').textContent=pos?`${pos.d>0?'Лонг':'Шорт'} на ${pos.v} $ від ${f2(pos.e)}. SL: ${pos.sl?f2(pos.sl):'немає'}, TP: ${pos.tp?f2(pos.tp):'немає'}`:ord?`Чекає лімітка на ${ord.d>0?'купівлю':'продаж'} по ${f2(ord.p)}`:'Позиції немає. PnL рахується з комісією 0,1% за вхід і вихід.';
+ $$('#vl button').forEach((b,i)=>b.setAttribute('aria-pressed',vol===i+1));$('#kz').classList.toggle('on',z)}
+function open(d,p){pos={d,e:p,v:V[vol-1]};ord=null}
+function close(t){const g=pnl();pos=null;z=false;say(`${t}. Результат ${g>=0?'+':'−'}${Math.abs(g).toFixed(2)} $.`)}
+function mk(d){if(!vol)return say('Спершу обери обсяг: клавіші 1–5.');if(pos)return say('Позиція вже відкрита. Постав стоп: Z і клік по ціні.');open(d,P);ok(2);say(d>0?'Куплено по ринку. Тепер Z і клік НИЖЧЕ входу, це стоп.':'Продано по ринку. Тепер Z і клік ВИЩЕ входу, це стоп.')}
+function tap(p){if(z&&pos){if(Math.abs(p-P)<T/2)return say('Стоп і тейк не можна ставити на поточну ціну.');const win=(p-P)*pos.d>0;if(win){pos.tp=p;ok(4);say('Тейк стоїть. Ctrl закриває позицію вручну.')}else{pos.sl=p;ok(3);say('Стоп стоїть. Ще раз Z і клік у бік прибутку, це тейк.')}z=false}
+ else if(pos)say('Натисни Z, потім клікни по ціні: так ставиться стоп або тейк.');
+ else{if(!vol)return say('Спершу обери обсяг: клавіші 1–5.');if(Math.abs(p-P)<T/2)return;ord={p,d:p<P?1:-1};say(`Лімітка на ${p<P?'купівлю':'продаж'} по ${f2(p)}. Спрацює, коли ціна дійде.`)}draw()}
+function key(k){if(/^[1-5]$/.test(k)){vol=+k;ok(1);say(`Обсяг ${V[vol-1]} $. Далі B (купити) або S (продати).`)}else if(k==='b')mk(1);else if(k==='s')mk(-1);else if(k==='z'){if(pos){z=!z;say(z?'Клікни по ціні в стакані.':'Скасовано.')}else say('Стоп ставиться на відкриту позицію. Спершу B або S.')}else if(k==='c')pos?(close('Закрито по ринку'),ok(5)):say('Немає що закривати.');else if(k===' '){say(ord?'Заявку скасовано.':'Активних заявок немає.');ord=null}draw()}
+$$('#vl button').forEach((b,i)=>b.onclick=()=>key(''+(i+1)));$$('[data-key]').forEach(b=>b.onclick=()=>key(b.dataset.key));
+const map={KeyB:'b',KeyS:'s',KeyZ:'z',Space:' ',ControlLeft:'c',Digit1:'1',Digit2:'2',Digit3:'3',Digit4:'4',Digit5:'5'};let hov=false;sim.onmouseenter=()=>hov=true;sim.onmouseleave=()=>hov=false;
+document.addEventListener('keydown',e=>{if(!(hov||sim.contains(document.activeElement)))return;const k=map[e.code];if(!k||e.repeat||e.altKey||e.metaKey||(e.ctrlKey&&e.code!=='ControlLeft'))return;e.preventDefault();key(k)});
+let vis=false;new IntersectionObserver(e=>vis=e[0].isIntersecting).observe(sim);
+setInterval(()=>{if(!vis||document.hidden)return;P=r(P+(Math.random()<.5?-T:T)*(Math.random()<.2?2:1)+(P>104?-T:P<96?T:0));if(Math.random()<.4)delete qv[f2(P+(Math.random()*12-6|0)*T)];
+ if(ord&&(ord.d>0?P<=ord.p:P>=ord.p)){vol=vol||1;open(ord.d,ord.p);ok(2);say('Лімітка виконалась. Постав стоп: Z і клік по ціні.')}
+ if(pos){if(pos.sl&&(P-pos.sl)*pos.d<=0)close('Спрацював стоп');else if(pos.tp&&(P-pos.tp)*pos.d>=0)close('Спрацював тейк')}draw()},900);draw();
+/* калькулятор обсягу */
+const C=['dp','rk','st','lv'].map(i=>$('#'+i)),nf=new Intl.NumberFormat('uk-UA',{maximumFractionDigits:2});
+const calc=()=>{const [d,k,s,l]=C.map(x=>+x.value),R=d*k/100,S=R/(s/100);$('#dpo').textContent=nf.format(d)+' $';$('#rko').textContent=nf.format(k)+'%';$('#sto').textContent=nf.format(s)+'%';$('#lvo').textContent=l+'x';$('#sz').textContent=nf.format(S)+' $';const M=S/l;$('#szp').textContent=`Якщо спрацює стоп, втратиш близько ${nf.format(R)} $ плюс комісія. `+(M>d?`Застави треба ${nf.format(M)} $, це більше за депозит: зменш обсяг.`:`Застави при ${l}x треба ${nf.format(M)} $.`)};C.forEach(x=>x.oninput=calc);calc();
+/* справедлива */
+const fr=$('#fr'),fo=$('#fo'),ln=$('#fl'),gp=$('#fg'),lt=$('#flt');const fair=()=>{const v=+fr.value,y=110-v*17;ln.setAttribute('transform',`translate(0 ${y})`);lt.textContent='Остання '+f2(100+v);gp.setAttribute('y',Math.min(110,y));gp.setAttribute('height',Math.abs(y-110));gp.setAttribute('fill',v<0?'#35d07f':'#ff5a50');const a=nf.format(Math.abs(v));fo.innerHTML=Math.abs(v)<.5?`<b>Відхилення ${a}%.</b> Його з’їдять комісія і прослизання. Скіп.`:v<0?`<b>Ціна на ${a}% нижча за справедливу.</b> Дивимось лонг назад до неї, але тільки коли падіння зупинилось.`:`<b>Ціна на ${a}% вища за справедливу.</b> Дивимось шорт назад до неї, але тільки коли ріст зупинився.`};fr.oninput=fair;fair();
+/* чекліст */
+const ch=$$('.chk input'),ve=$('#ve');const cv=()=>{const n=ch.filter(x=>x.checked).length;ve.classList.toggle('go',n===ch.length);ve.textContent=n===ch.length?'Можна заходити. Обсяг не збільшуй.':`Скіп. Виконано ${n} з ${ch.length}.`};ch.forEach(x=>x.onchange=cv);cv();
+})();
