@@ -1,24 +1,28 @@
 (()=>{const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
 /* меню, прогрес, підказки капсули */
 const mb=$('#mb'),menu=$('#menu'),bar=$('.prog i'),links=$$('#menu a'),secs=$$('[data-tip]');
-const tm=o=>{menu.hidden=!o;mb.setAttribute('aria-expanded',o)};
-mb.onclick=()=>tm(menu.hidden);links.forEach(a=>a.addEventListener('click',()=>tm(false)));
-document.addEventListener('click',e=>{if(!menu.hidden&&!e.target.closest('.nav'))tm(false)});
+const tm=o=>{menu.hidden=!o;mb.setAttribute('aria-expanded',o);$('#dm').setAttribute('aria-expanded',o)};
+const dm=$('#dm');mb.onclick=dm.onclick=()=>tm(menu.hidden);links.forEach(a=>a.addEventListener('click',()=>tm(false)));
+document.addEventListener('click',e=>{if(!menu.hidden&&!e.target.closest('.nav,.dock,.menu'))tm(false)});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')tm(false)});
 const bb=$('#bb'),tb=$('#tb');bb.hidden=innerWidth<1000;tb.onclick=()=>{bb.hidden=!bb.hidden;tb.setAttribute('aria-expanded',!bb.hidden)};tb.setAttribute('aria-expanded',!bb.hidden);
 let cur;const sc=()=>{const h=document.documentElement;bar.style.transform=`scaleX(${scrollY/Math.max(1,h.scrollHeight-innerHeight)})`;
  let s=secs[0];for(const x of secs)if(x.getBoundingClientRect().top<innerHeight*.45)s=x;
  $('.tip').classList.toggle('off',innerWidth>=1000&&(s===secs[0]||$('.foot').getBoundingClientRect().top<innerHeight));
- if(s!==cur){cur=s;bb.textContent=s.dataset.tip;$('#mn').textContent=s.dataset.n||'00';links.forEach(a=>a.classList.toggle('on',a.hash==='#'+s.id))}};
+ if(s!==cur){cur=s;bb.textContent=s.dataset.tip;$('#mn').textContent=s.dataset.n;const ix=secs.indexOf(s);$('#dn').textContent=ix?s.dataset.n+'/12':'';$('#dt').textContent=ix?links[ix-1].lastChild.textContent:'Розділи';$('#dp0').disabled=!ix;$('#dn1').disabled=ix===secs.length-1;links.forEach(a=>a.classList.toggle('on',a.hash==='#'+s.id))}};
 addEventListener('scroll',sc,{passive:true});addEventListener('resize',sc);sc();
+const jump=d=>{tm(false);const t=secs[secs.indexOf(cur)+d];if(t)t.scrollIntoView()};$('#dp0').onclick=()=>jump(-1);$('#dn1').onclick=()=>jump(1);
 /* відео: плеєр вантажиться лише після натискання */
 $$('.fr[data-v]').forEach(b=>b.onclick=e=>{e.preventDefault();const d=document.createElement('div');d.className='fr';const f=document.createElement('iframe');f.src='https://www.youtube-nocookie.com/embed/'+b.dataset.v+'?autoplay=1&rel=0';f.allow='autoplay; encrypted-media; picture-in-picture; fullscreen';f.allowFullscreen=true;f.referrerPolicy='strict-origin-when-cross-origin';f.title=b.getAttribute('aria-label');d.append(f);b.replaceWith(d)});
 /* точки на схемах */
-$$('.hsf').forEach(f=>{const o=$('.ex-t',f),bs=$$('.hs button',f);const go=b=>{bs.forEach(x=>x.setAttribute('aria-pressed',x===b));o.innerHTML='';const h=document.createElement('h3'),p=document.createElement('p');h.textContent=b.textContent+'. '+b.dataset.h;p.textContent=b.dataset.p;o.append(h,p)};bs.forEach(b=>b.onclick=()=>go(b));go(bs[0])});
+$$('.hsf').forEach(f=>{const o=$('.ex-t',f),v=$('.hv',f),l=$('.hl',f),bs=$$('.hs button',f);
+const ls=bs.map(b=>{const x=document.createElement('button');x.type='button';const n=document.createElement('i');n.textContent=b.textContent;x.append(n,b.dataset.h);l.append(x);b.setAttribute('aria-label',b.dataset.h);return x});
+const go=(k,mv)=>{const b=bs[k];[bs,ls].forEach(a=>a.forEach((x,n)=>x.setAttribute('aria-pressed',n===k)));o.innerHTML='';const h=document.createElement('h3'),p=document.createElement('p');h.textContent=b.dataset.h;p.textContent=b.dataset.p;o.append(h,p);if(mv){v.scrollLeft=b.offsetLeft+16-v.clientWidth/2;l.scrollLeft+=ls[k].getBoundingClientRect().left-l.getBoundingClientRect().left-12}};
+bs.forEach((b,k)=>b.onclick=()=>go(k,1));ls.forEach((b,k)=>b.onclick=()=>go(k,1));go(0,1)});
 /* клавіатура */
 const ks=$$('.kb button'),ko=$('#ko');const kg=b=>{ks.forEach(x=>x.setAttribute('aria-pressed',x===b));ko.innerHTML='';const h=document.createElement('h3'),p=document.createElement('p');h.textContent=b.dataset.k+' · '+b.dataset.h;p.textContent=b.dataset.p;ko.append(h,p)};ks.forEach(b=>b.onclick=()=>kg(b));kg(ks.find(b=>b.dataset.k==='C'));
 /* тренажер */
-const sim=$('#sim'),bk=$('#bk'),N=8,T=.05;let P=100,mid=100,vol=0,pos=null,ord=null,z=false,V=[10,25,50,100,250],qv={},done=new Set;
+const sim=$('#sim'),bk=$('#bk'),N=innerWidth<=600?5:8,T=.05;let P=100,mid=100,vol=0,pos=null,ord=null,z=false,V=[10,25,50,100,250],qv={},done=new Set;
 const f2=x=>x.toFixed(2),r=x=>Math.round(x/T)*T,say=t=>$('#lg').textContent=t;
 const q=k=>{const s=f2(k);if(!qv[s])qv[s]=Math.random()<.1?90+Math.random()*60|0:4+Math.random()*32|0;return qv[s]};
 const ok=n=>{done.add(n);$('#q'+n).classList.add('ok1');if(done.size===5&&!done.has('w')){done.add('w');say('Усі п’ять кроків пройдено. Тепер те саме в терміналі, з мінімальним обсягом.')}};
