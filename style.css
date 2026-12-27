@@ -157,3 +157,4 @@ h1,h2{letter-spacing:-.035em;font-weight:680}h1{line-height:1}h2{line-height:1.0
 @media(max-width:600px){.hsf.narrow .hs{width:100%}.hsf.wide .hs{width:240%}.shot button{padding:8px}}
 /* v11: плитки трохи відділені від темного фону */
 :root{--c1:#0f1319;--c2:#141920;--c3:#1d232c}.gl>div,.mods>div,.fact{background:linear-gradient(155deg,#141922,#0d1015)}
+.prm{padding:14px 18px 20px;max-width:760px;margin:0 auto}.prm div{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:5px 0}.prm dt{font-weight:600;font-size:15.5px;line-height:1.3}.prm dd{flex:none;width:clamp(92px,28%,200px);padding:9px 12px;border-radius:6px;background:var(--c3);border:1px solid var(--line);font-size:15.5px;line-height:1.3}.prm div:last-child dd{width:42px;text-align:center;color:var(--green);padding:9px 0}
